@@ -1,7 +1,15 @@
 title: Azimuth Investments
-description: Investments · Advisory · Technology
-url: ""
+tagline: "Investment, Advisory & Fractional CTO for Ambitious Founders"
+description: >-
+  Azimuth Investments partners with ambitious founders through direct
+  investment, consultancy for equity, and fractional CTO services.
+url: "https://azimuthinvestments.ca"
 baseurl: ""
+
+# jekyll-seo-tag settings — https://github.com/jekyll/jekyll-seo-tag
+logo: /assets/images/logo.png
+social:
+  name: Azimuth Investments
 
 # Collections
 collections:
@@ -12,9 +20,17 @@ collections:
 defaults:
   - scope:
       path: ""
+    values:
+      image: /assets/images/og-image.png
+  - scope:
+      path: ""
       type: "case_studies"
     values:
       layout: "case-study"
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
 
 # Build settings
 markdown: kramdown
