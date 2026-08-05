@@ -149,4 +149,25 @@ title: Azimuth Investments
 </section>
 {% endif %}
 
+{% if site.posts.size > 0 %}
+<!-- BLOG PREVIEW -->
+<section class="blog-preview" id="blog">
+  <div class="section-label">Blog</div>
+  <h2 class="section-title reveal">Notes from the field.</h2>
+  <div class="blog-preview-grid">
+    {% for post in site.posts limit:3 %}
+    <div class="blog-card reveal">
+      <div class="blog-card-date">{{ post.date | date: "%B %-d, %Y" }}</div>
+      <h3>{{ post.title }}</h3>
+      <p>{% if post.description %}{{ post.description }}{% else %}{{ post.excerpt | strip_html | truncatewords: 32 }}{% endif %}</p>
+      <a href="{{ post.url | relative_url }}" class="read-more">Read post</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% if site.posts.size > 3 %}
+  <a href="{{ '/blog/' | relative_url }}" class="view-all">View all posts</a>
+  {% endif %}
+</section>
+{% endif %}
+
 {% include contact-cta.html %}

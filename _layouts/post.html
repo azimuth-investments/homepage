@@ -1,0 +1,21 @@
+---
+layout: default
+---
+
+<!-- BLOG POST HEADER -->
+<header class="blog-post-header">
+  <div class="section-label">Blog</div>
+  <h1>{{ page.title }}</h1>
+  <p class="blog-post-meta">{{ page.date | date: "%B %-d, %Y" }}</p>
+  {% if page.description %}
+  <p class="lead">{{ page.description }}</p>
+  {% endif %}
+</header>
+
+<!-- BLOG POST BODY -->
+<article class="blog-post-body">
+  <a href="{{ '/blog/' | relative_url }}" class="blog-post-back">All posts</a>
+  {{ content }}
+</article>
+
+{% include contact-cta.html %}

@@ -1,0 +1,33 @@
+---
+layout: default
+title: Blog
+description: Notes on investing, advisory work, and the technical decisions that shape ambitious companies.
+permalink: /blog/
+---
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="section-label">Blog</div>
+  <h1 class="section-title">Notes from the field.</h1>
+  <p class="page-hero-sub">Thoughts on investing, advisory work, and the technical decisions that shape ambitious companies.</p>
+</div>
+
+{% if site.posts.size > 0 %}
+<!-- BLOG POST CARDS -->
+<div class="blog-grid">
+  {% for post in site.posts %}
+  <div class="blog-card reveal">
+    <div class="blog-card-date">{{ post.date | date: "%B %-d, %Y" }}</div>
+    <h3>{{ post.title }}</h3>
+    <p>{% if post.description %}{{ post.description }}{% else %}{{ post.excerpt | strip_html | truncatewords: 32 }}{% endif %}</p>
+    <a href="{{ post.url | relative_url }}" class="read-more">Read post</a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="blog-empty">
+  <p>New posts are on the way — check back soon.</p>
+</div>
+{% endif %}
+
+{% include contact-cta.html %}
