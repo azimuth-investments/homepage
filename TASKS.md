@@ -9,7 +9,11 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## P0 — Blockers (the page is losing visitors today)
 
-### [ ] 1. Mobile navigation is missing entirely
+> **All five P0 tasks are complete** (see the Week 1 section at the bottom for what
+> shipped and what still needs a human). Details below are kept as the record of what
+> each task covered.
+
+### [x] 1. Mobile navigation is missing entirely
 `assets/css/main.css:889` sets `.site-nav ul { display: none; }` below 900px with nothing
 in its place. On a phone there is no nav, no section links, and — critically — no
 "Get in touch" button. Mobile is likely the majority of first-touch traffic.
@@ -19,7 +23,7 @@ in its place. On a phone there is no nav, no section links, and — critically �
 - At minimum, keep the `.nav-cta` visible at all breakpoints even before the menu ships.
 - Test at 375px, 414px, 768px.
 
-### [ ] 2. Content is invisible without JavaScript
+### [x] 2. Content is invisible without JavaScript
 `.reveal { opacity: 0 }` (`main.css:877`) is only cleared by the `IntersectionObserver` in
 `_layouts/default.html:22`. If JS fails, is blocked, or the observer errors, most of the
 page renders blank — including to some crawlers and preview bots.
@@ -28,7 +32,7 @@ page renders blank — including to some crawlers and preview bots.
 - Better: set the reveal styles from JS (add a `.js-reveal` class to `<html>` first) so
   no-JS is the safe default.
 
-### [ ] 3. Form reports success when submission failed
+### [x] 3. Form reports success when submission failed
 `_layouts/default.html:50-53` — `fetch` only rejects on network errors. A 404, 500, or a
 misconfigured Netlify Forms endpoint resolves normally, so the button still shows
 "Message sent ✓" and the lead is silently lost.
@@ -37,7 +41,7 @@ misconfigured Netlify Forms endpoint resolves normally, so the button still show
   must succeed, the Notion write as best-effort.
 - Show the `.form-error` message on failure with the mailto fallback.
 
-### [ ] 4. No client-side validation or real success state
+### [x] 4. No client-side validation or real success state
 The form carries `novalidate` (`_includes/contact-cta.html:19`) but implements no
 validation to replace it, and success is just a button label change — no confirmation, no
 next step, no way to measure it.
@@ -47,7 +51,7 @@ next step, no way to measure it.
   48-hour response promise, a calendar link if there is one.
 - Add `aria-live="polite"` to the status region so screen readers hear the result.
 
-### [ ] 5. Zero analytics — conversion is unmeasurable
+### [x] 5. Zero analytics — conversion is unmeasurable
 No GA4, no Plausible, no event tracking anywhere in the repo. Every task below is a guess
 until this lands.
 
@@ -164,8 +168,53 @@ founder searches for — starts the SEO clock and gives the nav its fifth item.
 
 ## Suggested sequence
 
-1. **Week 1 — stop the bleeding:** tasks 1, 2, 3, 4, 5. Mobile nav, no-JS fallback, form
-   correctness, analytics. Nothing else can be evaluated until these are true.
+1. ~~**Week 1 — stop the bleeding:** tasks 1, 2, 3, 4, 5.~~ **Done.**
 2. **Week 2 — earn trust:** tasks 6, 7, 8, 10. Who you are, honest proof, privacy.
 3. **Week 3 — sharpen:** tasks 9, 11, 12, 13.
 4. **Ongoing:** 14–19 as polish, with the Lighthouse baseline recorded before task 16.
+
+---
+
+## Week 1 — shipped
+
+All five P0 tasks are implemented and verified in a real browser (36-check Playwright
+run covering mobile nav, no-JS rendering, validation, and the form's success/failure
+paths).
+
+**1. Mobile nav** — hamburger toggle in `_includes/nav.html`, drop-down panel styling in
+`main.css`, open/close logic in `_layouts/default.html`. Closes on link click, on Escape
+(returning focus to the button), and automatically when the viewport grows past 900px.
+Worth knowing: `.site-nav` carries a `backdrop-filter`, which makes it the containing
+block for `position: fixed` descendants — a full-screen overlay silently collapsed to the
+height of the nav bar and pushed its links off-screen. The panel is positioned
+`absolute` against the nav instead. Anything fixed-position added inside that bar later
+will hit the same trap.
+
+**2. No-JS fallback** — the `.reveal` rules are now scoped to `.js`, a class set by a
+one-line inline script in `<head>`. With JS off the page renders fully visible instead of
+blank. The `IntersectionObserver` call is also feature-detected now.
+
+**3. Form failure detection** — the Netlify Forms POST is checked with `response.ok`, so a
+404/500 surfaces the error message and re-enables the button instead of reporting success.
+The Notion write is explicitly best-effort: it is caught and logged, and a Notion outage no
+longer costs a lead.
+
+**4. Validation & success state** — required-field and email-format checks with inline
+`aria-describedby` errors, focus moved to the first invalid field, errors clearing as the
+visitor corrects them. On success the form is replaced by a confirmation panel restating
+the 48-hour promise, with focus moved to it.
+
+**5. Analytics** — provider-agnostic `track()` helper plus a Plausible tag gated on both
+`JEKYLL_ENV=production` and a configured domain. `data-track` attributes are on the hero
+buttons, nav CTA, service links, and case-study cards; form submissions, validation
+errors, and scroll depth are also tracked. See README for the event table.
+
+### Needs a human before this is live
+
+- **Set `analytics.plausible_domain` in `_config.yml`** — deliberately left empty, so no
+  analytics are collected until the account exists. Every other part of task 5 is wired up
+  and will start reporting the moment it is filled in.
+- **Confirm the form end-to-end on a Netlify deploy preview.** The failure and success
+  paths were tested against mocked responses; the real Netlify Forms endpoint and the
+  Notion function need one live submission to confirm the environment variables and the
+  Notion property mapping still line up.

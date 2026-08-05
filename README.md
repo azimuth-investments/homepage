@@ -2,6 +2,26 @@
 
 Static homepage for Azimuth Investments, deployed on Netlify.
 
+## Analytics
+
+Analytics are off until configured. Set `analytics.plausible_domain` in `_config.yml` to the
+site's domain (e.g. `azimuthinvestments.ca`) after creating the Plausible account; while the
+value is empty, no third-party script is emitted at all. The script is additionally gated on
+`JEKYLL_ENV=production`, so local `jekyll serve` never sends events.
+
+Events tracked (all no-ops when no provider is loaded):
+
+| Event | Fired when |
+| --- | --- |
+| `CTA Click` | any element with `data-track="…"` is clicked — hero buttons, nav CTA, service links, case-study cards |
+| `Form Submission` | contact form submitted successfully, with the selected service as a property |
+| `Form Validation Error` | submit blocked by client-side validation, with the offending field |
+| `Form Error` | submission reached the network but failed |
+| `Scroll Depth` | 25 / 50 / 75 / 100% of the page reached |
+
+To swap providers, replace the script tag in `_layouts/default.html` and the body of the
+`track()` helper in the same file — the call sites do not change.
+
 ## Blog
 
 The blog uses Jekyll's built-in posts collection. To publish a post, add a file to `_posts/` named `YYYY-MM-DD-slug.md`:

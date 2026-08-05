@@ -6,11 +6,11 @@
     <p class="contact-sub">Whether you're raising your first round, navigating a critical technical decision, or looking for a strategic partner — we'd love to hear from you. No obligation, just a conversation.</p>
     <div class="contact-details">
       <div class="contact-item">
-        <div class="contact-item-icon">✉</div>
-        <a href="mailto:hello@azimuthinvestments.com">hello@azimuthinvestments.com</a>
+        <div class="contact-item-icon" aria-hidden="true">✉</div>
+        <a href="mailto:hello@azimuthinvestments.com" data-track="email-link">hello@azimuthinvestments.com</a>
       </div>
       <div class="contact-item">
-        <div class="contact-item-icon">◎</div>
+        <div class="contact-item-icon" aria-hidden="true">◎</div>
         Response within 48 hours
       </div>
     </div>
@@ -24,20 +24,24 @@
       <div class="form-row">
         <div class="form-group">
           <label for="first-name">First name</label>
-          <input id="first-name" type="text" name="first-name" placeholder="Jane" required>
+          <input id="first-name" type="text" name="first-name" placeholder="Jane" required
+                 autocomplete="given-name" aria-describedby="first-name-error">
+          <p class="field-error" id="first-name-error" hidden></p>
         </div>
         <div class="form-group">
           <label for="last-name">Last name</label>
-          <input id="last-name" type="text" name="last-name" placeholder="Smith">
+          <input id="last-name" type="text" name="last-name" placeholder="Smith" autocomplete="family-name">
         </div>
       </div>
       <div class="form-group">
         <label for="email">Email address</label>
-        <input id="email" type="email" name="email" placeholder="jane@company.com" required>
+        <input id="email" type="email" name="email" placeholder="jane@company.com" required
+               autocomplete="email" aria-describedby="email-error">
+        <p class="field-error" id="email-error" hidden></p>
       </div>
       <div class="form-group">
         <label for="company">Company / Project</label>
-        <input id="company" type="text" name="company" placeholder="Your company name">
+        <input id="company" type="text" name="company" placeholder="Your company name" autocomplete="organization">
       </div>
       <div class="form-group">
         <label for="service">What are you looking for?</label>
@@ -57,7 +61,18 @@
         <span class="privacy-note">We'll never share your details with third parties.</span>
         <button class="btn-primary" type="submit">Send message →</button>
       </div>
-      <p class="form-error" style="display:none;color:#b94a48;margin-top:0.75rem;font-size:0.85rem;">Something went wrong. Please try again or email us directly at hello@azimuthinvestments.com.</p>
+      <p class="form-error" role="alert" hidden>
+        Something went wrong and your message wasn't sent. Please try again, or email us
+        directly at <a href="mailto:hello@azimuthinvestments.com">hello@azimuthinvestments.com</a>.
+      </p>
     </form>
+
+    <!-- Shown in place of the form once a submission is confirmed -->
+    <div class="form-success" hidden tabindex="-1">
+      <div class="form-success-mark" aria-hidden="true">✓</div>
+      <h3>Thank you — your message is on its way.</h3>
+      <p>We read every enquiry ourselves and reply within 48 hours, usually sooner.</p>
+      <p>In the meantime, reach us any time at <a href="mailto:hello@azimuthinvestments.com">hello@azimuthinvestments.com</a>.</p>
+    </div>
   </div>
 </section>
