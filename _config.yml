@@ -11,6 +11,9 @@ logo: /assets/images/logo.png
 social:
   name: Azimuth Investments
 
+# Blog posts (site.posts) — slug-only permalinks, no date path
+permalink: /blog/:title/
+
 # Collections
 collections:
   case_studies:
@@ -27,6 +30,11 @@ defaults:
       type: "case_studies"
     values:
       layout: "case-study"
+  - scope:
+      path: ""
+      type: "posts"
+    values:
+      layout: "post"
 
 plugins:
   - jekyll-seo-tag

@@ -2,6 +2,22 @@
 
 Static homepage for Azimuth Investments, deployed on Netlify.
 
+## Blog
+
+The blog uses Jekyll's built-in posts collection. To publish a post, add a file to `_posts/` named `YYYY-MM-DD-slug.md`:
+
+```markdown
+---
+title: "Post Title"
+description: "One or two sentences shown in the post list and used for SEO/social previews."
+date: 2026-01-15
+---
+
+Post content in Markdown goes here.
+```
+
+The post automatically appears at `/blog/:title/`, on the `/blog/` index, and (for the 3 most recent posts) on the homepage — the "Blog" nav link and homepage section only appear once at least one post exists.
+
 ## Contact Form
 
 The homepage includes a contact form that:
