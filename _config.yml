@@ -53,6 +53,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - README.md
+  - TASKS.md
   - netlify
   - node_modules
   - .git
