@@ -10,8 +10,8 @@ title: Azimuth Investments
     <h1>A steady hand<br>on your <em>true north</em></h1>
     <p class="hero-sub">Azimuth partners with ambitious founders — investing capital, shaping strategy, and solving the technical challenges that matter most.</p>
     <div class="hero-actions">
-      <a href="#contact" class="btn-primary">Work with us</a>
-      <a href="#services" class="btn-ghost">Our services</a>
+      <a href="#contact" class="btn-primary" data-track="hero-primary">Work with us</a>
+      <a href="#services" class="btn-ghost" data-track="hero-secondary">Our services</a>
     </div>
   </div>
   <div class="hero-right">
@@ -70,19 +70,19 @@ title: Azimuth Investments
       <span class="service-num">01</span>
       <h3>Direct Investment</h3>
       <p>We invest directly into early and growth-stage companies where we see strong fundamentals and founder conviction. We&#8217;re long-term partners, not short-term financiers.</p>
-      <a href="#contact" class="service-link">Explore investment</a>
+      <a href="#contact" class="service-link" data-track="service-investment">Explore investment</a>
     </div>
     <div class="service-card reveal reveal-delay-2">
       <span class="service-num">02</span>
       <h3>Consultancy for Equity</h3>
       <p>For companies where cash is scarce but ambition isn&#8217;t, we offer strategic consulting in exchange for equity &#8212; aligning our interests directly with yours.</p>
-      <a href="#contact" class="service-link">Learn more</a>
+      <a href="#contact" class="service-link" data-track="service-consultancy">Learn more</a>
     </div>
     <div class="service-card reveal reveal-delay-3">
       <span class="service-num">03</span>
       <h3>Fractional CTO</h3>
       <p>Senior technology leadership, on your terms. We help startups navigate technical decisions, hire their first engineering team, and build systems that scale.</p>
-      <a href="#contact" class="service-link">Get started</a>
+      <a href="#contact" class="service-link" data-track="service-cto">Get started</a>
     </div>
   </div>
 </section>
@@ -139,7 +139,7 @@ title: Azimuth Investments
       {% endif %}
       <h3>{{ study.title }}</h3>
       <p>{{ study.description }}</p>
-      <a href="{{ study.url | relative_url }}" class="read-more">Read case study</a>
+      <a href="{{ study.url | relative_url }}" class="read-more" data-track="case-study-card">Read case study</a>
     </div>
     {% endfor %}
   </div>

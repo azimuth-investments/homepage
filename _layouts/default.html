@@ -3,11 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>document.documentElement.classList.add('js');</script>
 <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/favicon.svg' | relative_url }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
 {% seo %}
+{% if jekyll.environment == "production" and site.analytics.plausible_domain and site.analytics.plausible_domain != "" %}
+<script defer data-domain="{{ site.analytics.plausible_domain }}" src="https://plausible.io/js/script.js"></script>
+{% endif %}
 </head>
 <body>
 
@@ -18,20 +22,134 @@
 {% include footer.html %}
 
 <script>
-  // Scroll reveal
-  const els = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }});
-  }, { threshold: 0.12 });
-  els.forEach(el => io.observe(el));
+  // ── Analytics helper ──
+  // No-ops when no analytics provider is configured, so every call site is safe.
+  function track(event, props) {
+    if (typeof window.plausible === 'function') {
+      window.plausible(event, props ? { props: props } : undefined);
+    }
+  }
 
-  // Contact form — AJAX submit
-  // 1. Posts to the current page so Netlify Forms captures it (enables email notifications).
-  // 2. Also calls the Notion function to write a row into the "Added Interest Data" database.
+  // ── Mobile navigation ──
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.getElementById('nav-menu');
+  if (navToggle && navMenu) {
+    const setMenu = open => {
+      document.body.classList.toggle('nav-open', open);
+      navToggle.setAttribute('aria-expanded', String(open));
+      navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    navToggle.addEventListener('click', () => {
+      setMenu(navToggle.getAttribute('aria-expanded') !== 'true');
+    });
+    // Close after following an in-page link, on Escape, and when we grow past the breakpoint
+    navMenu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.body.classList.contains('nav-open')) {
+        setMenu(false);
+        navToggle.focus();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900 && document.body.classList.contains('nav-open')) setMenu(false);
+    });
+  }
+
+  // ── Scroll reveal ──
+  // The .reveal styles are scoped to .js in CSS, so without this script the
+  // content is simply visible rather than stuck at opacity 0.
+  const els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }});
+    }, { threshold: 0.12 });
+    els.forEach(el => io.observe(el));
+  } else {
+    els.forEach(el => el.classList.add('visible'));
+  }
+
+  // ── Outbound CTA tracking ──
+  document.querySelectorAll('[data-track]').forEach(el => {
+    el.addEventListener('click', () => track('CTA Click', { id: el.getAttribute('data-track') }));
+  });
+
+  // ── Scroll depth ──
+  (function () {
+    const marks = [25, 50, 75, 100];
+    const seen = new Set();
+    let ticking = false;
+    const measure = () => {
+      ticking = false;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) return;
+      const pct = ((window.scrollY / scrollable) * 100);
+      marks.forEach(m => {
+        if (pct >= m && !seen.has(m)) {
+          seen.add(m);
+          track('Scroll Depth', { depth: m + '%' });
+        }
+      });
+      if (seen.size === marks.length) window.removeEventListener('scroll', onScroll);
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(measure); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+  })();
+
+  // ── Contact form ──
+  // 1. Posts to / so Netlify Forms captures it (this is the submission of record).
+  // 2. Also calls the Notion function to write a row into the "Added Interest Data"
+  //    database — best-effort, a failure there must not lose the lead.
   const contactForm = document.querySelector('form[name="contact"]');
   if (contactForm) {
-    contactForm.addEventListener('submit', async function(e) {
+    const successPanel = document.querySelector('.form-success');
+    const formError = contactForm.querySelector('.form-error');
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    const showFieldError = (field, message) => {
+      const slot = document.getElementById(field.id + '-error');
+      field.setAttribute('aria-invalid', 'true');
+      if (slot) { slot.textContent = message; slot.hidden = false; }
+    };
+    const clearFieldError = field => {
+      const slot = document.getElementById(field.id + '-error');
+      field.removeAttribute('aria-invalid');
+      if (slot) { slot.textContent = ''; slot.hidden = true; }
+    };
+    const validateField = field => {
+      const value = field.value.trim();
+      if (field.hasAttribute('required') && !value) {
+        showFieldError(field, 'This field is required.');
+        return false;
+      }
+      if (field.type === 'email' && value && !EMAIL_RE.test(value)) {
+        showFieldError(field, 'Please enter a valid email address.');
+        return false;
+      }
+      clearFieldError(field);
+      return true;
+    };
+
+    const validated = Array.from(contactForm.querySelectorAll('[required], input[type="email"]'));
+    validated.forEach(field => {
+      field.addEventListener('blur', () => validateField(field));
+      // Once a field is marked invalid, re-check as the visitor types so the
+      // error clears the moment it is fixed.
+      field.addEventListener('input', () => {
+        if (field.getAttribute('aria-invalid') === 'true') validateField(field);
+      });
+    });
+
+    contactForm.addEventListener('submit', async function (e) {
       e.preventDefault();
+      if (formError) formError.hidden = true;
+
+      const invalid = validated.filter(field => !validateField(field));
+      if (invalid.length) {
+        invalid[0].focus();
+        track('Form Validation Error', { field: invalid[0].name });
+        return;
+      }
+
       const btn = contactForm.querySelector('button[type="submit"]');
       const originalText = btn.textContent;
       btn.textContent = 'Sending…';
@@ -46,20 +164,38 @@
       };
 
       try {
-        // Submit to Netlify Forms endpoint for capture + email notifications
-        await fetch('/', fetchOpts);
+        // fetch() only rejects on network failure, so a 404/500 has to be checked
+        // explicitly — otherwise a failed submission still reports success.
+        const res = await fetch('/', fetchOpts);
+        if (!res.ok) throw new Error('Netlify Forms responded ' + res.status);
 
-        // Submit to Notion function to create a row in "Added Interest Data"
-        await fetch('/.netlify/functions/notion-contact', fetchOpts);
+        // Best-effort: the lead is already captured above, so a Notion failure
+        // is logged rather than surfaced to the visitor.
+        try {
+          const notionRes = await fetch('/.netlify/functions/notion-contact', fetchOpts);
+          if (!notionRes.ok) console.warn('Notion sync failed:', notionRes.status);
+        } catch (notionErr) {
+          console.warn('Notion sync failed:', notionErr);
+        }
 
-        btn.textContent = 'Message sent ✓';
-        btn.style.background = '#5a6b75';
+        track('Form Submission', { service: contactForm.elements.service.value || 'Unspecified' });
+
+        if (successPanel) {
+          contactForm.hidden = true;
+          successPanel.hidden = false;
+          successPanel.focus();
+        } else {
+          btn.textContent = 'Message sent ✓';
+        }
       } catch (err) {
         console.error('Form submission error:', err);
         btn.textContent = originalText;
         btn.disabled = false;
-        const errorMsg = contactForm.querySelector('.form-error');
-        if (errorMsg) errorMsg.style.display = 'block';
+        if (formError) {
+          formError.hidden = false;
+          formError.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        track('Form Error');
       }
     });
   }

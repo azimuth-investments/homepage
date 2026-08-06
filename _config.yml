@@ -14,6 +14,12 @@ social:
 # Blog posts (site.posts) — slug-only permalinks, no date path
 permalink: /blog/:title/
 
+# Analytics — privacy-friendly, production-only.
+# Set this to the site's domain (e.g. azimuthinvestments.ca) once the Plausible
+# account exists; while it is empty no analytics script is emitted at all.
+analytics:
+  plausible_domain: ""
+
 # Collections
 collections:
   case_studies:
@@ -53,6 +59,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - README.md
+  - TASKS.md
   - netlify
   - node_modules
   - .git
