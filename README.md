@@ -60,7 +60,7 @@ The function maps form fields to these Notion database column names (case-sensit
 1. Deploy the site to Netlify (the form will be auto-detected on first deploy).
 2. In the Netlify UI go to **Forms → contact → Form notifications**.
 3. Click **"Add notification"** → **Email notification**.
-4. Enter the recipient email address (e.g. `hello@azimuthinvestments.com`) and save.
+4. Enter the recipient email address (e.g. `hello@azimuthinvestments.ca`) and save.
 
 From that point on, every valid form submission triggers an email to that address.
 
